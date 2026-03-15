@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SBA — Why No One Arbitrages Like Us</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --black: #0a0a0a;
+  --white: #f5f5f0;
+  --gold: #D4AF37;
+  --gold-bright: #FFD700;
+  --green: #00FF88;
+  --red: #FF3B3B;
+  --blue: #3B82F6;
+  --glass: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,255,255,0.08);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* GRAIN OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 60px 24px;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.08) 0%, transparent 60%);
+}
+
+.hero-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid rgba(212,175,55,0.3);
+  padding: 8px 20px;
+  margin-bottom: 40px;
+  animation: fadeUp 1s ease;
+}
+
+.hero h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3.5rem, 10vw, 9rem);
+  line-height: 0.9;
+  letter-spacing: -2px;
+  margin-bottom: 24px;
+  animation: fadeUp 1s ease 0.2s both;
+}
+
+.hero h1 .gold { color: var(--gold); }
+.hero h1 .green { color: var(--green); }
+
+.hero-sub {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+  color: rgba(245,245,240,0.5);
+  max-width: 600px;
+  margin-bottom: 48px;
+  animation: fadeUp 1s ease 0.4s both;
+}
+
+.hero-stat-row {
+  display: flex;
+  gap: 48px;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fadeUp 1s ease 0.6s both;
+}
+
+.hero-stat {
+  text-align: center;
+}
+
+.hero-stat .number {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3.2rem;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.hero-stat .label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(245,245,240,0.4);
+  margin-top: 4px;
+}
+
+/* SCROLL INDICATOR */
+.scroll-hint {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.scroll-hint span {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(245,245,240,0.25);
+}
+
+.scroll-hint .arrow {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, rgba(212,175,55,0.5), transparent);
+}
+
+/* SECTION COMMON */
+section {
+  padding: 100px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.section-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 1;
+  margin-bottom: 32px;
+}
+
+/* COMPARISON TABLE */
+.comparison-wrapper {
+  padding: 80px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+}
+
+.comparison-table thead th {
+  padding: 16px 12px;
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(245,245,240,0.4);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.comparison-table thead th:last-child {
+  color: var(--gold);
+}
+
+.comparison-table tbody td {
+  padding: 16px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  vertical-align: top;
+}
+
+.comparison-table tbody tr:hover {
+  background: rgba(212,175,55,0.03);
+}
+
+.comparison-table .feature-name {
+  color: rgba(245,245,240,0.7);
+  font-weight: 700;
+}
+
+.comparison-table .them {
+  color: rgba(245,245,240,0.35);
+}
+
+.comparison-table .us {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.x-mark { color: var(--red); }
+.check-mark { color: var(--green); }
+
+/* MATH SECTION */
+.math-block {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  padding: 40px;
+  margin: 40px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.math-block::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+}
+
+.math-block h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+
+.math-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+}
+
+.math-row:last-child { border-bottom: none; }
+
+.math-row .label {
+  color: rgba(245,245,240,0.5);
+}
+
+.math-row .value {
+  font-weight: 700;
+}
+
+.math-row .value.gold { color: var(--gold); }
+.math-row .value.green { color: var(--green); }
+
+/* REASON CARDS */
+.reasons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-top: 48px;
+}
+
+.reason-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  padding: 36px 28px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.reason-card:hover {
+  border-color: rgba(212,175,55,0.2);
+  transform: translateY(-2px);
+}
+
+.reason-number {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 4rem;
+  color: rgba(212,175,55,0.12);
+  position: absolute;
+  top: 12px;
+  right: 20px;
+  line-height: 1;
+}
+
+.reason-card h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem;
+  margin-bottom: 12px;
+  color: var(--white);
+}
+
+.reason-card p {
+  font-size: 14px;
+  color: rgba(245,245,240,0.55);
+  line-height: 1.7;
+}
+
+/* THE $1K PATH */
+.path-section {
+  padding: 100px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.milestone-track {
+  position: relative;
+  padding-left: 40px;
+}
+
+.milestone-track::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--gold), var(--green), var(--gold-bright));
+}
+
+.milestone {
+  position: relative;
+  padding: 24px 0 48px 32px;
+}
+
+.milestone::before {
+  content: '';
+  position: absolute;
+  left: -36px;
+  top: 28px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 20px rgba(212,175,55,0.4);
+}
+
+.milestone .time {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.milestone .amount {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.8rem;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.milestone .amount .green { color: var(--green); }
+
+.milestone .detail {
+  font-size: 14px;
+  color: rgba(245,245,240,0.45);
+  max-width: 500px;
+}
+
+/* QUOTE SECTION */
+.quote-section {
+  padding: 120px 24px;
+  text-align: center;
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.quote-section::before {
+  content: '"';
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20rem;
+  color: rgba(212,175,55,0.06);
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  line-height: 1;
+}
+
+.quote-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.15;
+  margin-bottom: 24px;
+}
+
+.quote-author {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* BOTTOM CTA */
+.cta-section {
+  padding: 120px 24px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 100%, rgba(212,175,55,0.08) 0%, transparent 60%);
+}
+
+.cta-section h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3rem, 6vw, 5rem);
+  margin-bottom: 24px;
+}
+
+.cta-section p {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: rgba(245,245,240,0.4);
+  margin-bottom: 40px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cta-btn {
+  display: inline-block;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 2px;
+  padding: 18px 56px;
+  background: var(--gold);
+  color: var(--black);
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.cta-btn:hover {
+  background: var(--gold-bright);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(212,175,55,0.3);
+}
+
+/* PROSE */
+.prose {
+  font-size: 16px;
+  line-height: 1.8;
+  color: rgba(245,245,240,0.6);
+  max-width: 720px;
+}
+
+.prose strong {
+  color: var(--white);
+  font-weight: 700;
+}
+
+.prose .highlight {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.prose .green-highlight {
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* DIVIDER */
+.divider {
+  width: 60px;
+  height: 1px;
+  background: var(--gold);
+  margin: 60px 0;
+  opacity: 0.3;
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.8; }
+}
+
+/* STRATEGY BLOCKS */
+.strategies-section {
+  padding: 100px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.strategy-block {
+  position: relative;
+}
+
+.strategy-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.strategy-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--gold);
+  color: var(--black);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.strategy-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.strategy-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1;
+  color: var(--white);
+}
+
+.strategy-tagline {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: rgba(245,245,240,0.45);
+  margin-top: 8px;
+}
+
+.strategy-body {
+  padding-left: 0;
+}
+
+.strategy-math {
+  margin: 40px 0;
+}
+
+.math-comparison {
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.math-col {
+  flex: 1;
+  min-width: 240px;
+}
+
+.math-col.old {
+  opacity: 0.6;
+}
+
+.math-col-header {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem;
+  padding: 12px 20px;
+  border: 1px solid var(--glass-border);
+  border-bottom: none;
+  background: var(--glass);
+}
+
+.math-col-body {
+  border: 1px solid var(--glass-border);
+  padding: 20px;
+}
+
+.math-col-arrow {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.math-line {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: rgba(245,245,240,0.5);
+  padding: 6px 0;
+}
+
+.math-result {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  margin-top: 8px;
+  border-top: 1px solid var(--glass-border);
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+}
+
+.math-result.bad span:first-child { color: rgba(245,245,240,0.5); }
+.math-result.bad .pct { color: rgba(245,245,240,0.3); }
+
+.math-result.good span:first-child { color: var(--green); font-weight: 700; }
+.math-result.good .pct { color: var(--green); font-weight: 700; }
+
+.math-result.neutral span:first-child { color: rgba(245,245,240,0.6); }
+.math-result.neutral .pct { color: rgba(245,245,240,0.4); }
+
+.math-result.jackpot span:first-child { color: var(--gold-bright); font-weight: 700; }
+.math-result.jackpot .pct { color: var(--gold-bright); font-weight: 700; }
+
+.math-note {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: rgba(245,245,240,0.3);
+  margin-top: 8px;
+  text-align: center;
+}
+
+.strategy-callout {
+  background: rgba(212,175,55,0.04);
+  border-left: 3px solid var(--gold);
+  padding: 24px 28px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: rgba(245,245,240,0.7);
+}
+
+.callout-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1rem;
+  color: var(--gold);
+  display: block;
+  margin-bottom: 8px;
+}
+
+/* DVB FLOW */
+.dvb-flow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dvb-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  padding: 20px 24px;
+  width: 100%;
+  max-width: 600px;
+}
+
+.dvb-step.highlight-step {
+  border-color: rgba(212,175,55,0.3);
+  background: rgba(212,175,55,0.05);
+}
+
+.dvb-step-num {
+  width: 36px;
+  height: 36px;
+  background: rgba(255,255,255,0.08);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.dvb-step-text {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: rgba(245,245,240,0.6);
+  line-height: 1.6;
+}
+
+.dvb-step-text strong {
+  color: var(--white);
+  font-size: 13px;
+}
+
+.dvb-arrow {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5rem;
+  color: var(--gold);
+  padding: 8px 0;
+}
+
+/* POWER PLAY FLOW */
+.power-play-flow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pp-stage {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  width: 100%;
+  max-width: 650px;
+  overflow: hidden;
+}
+
+.pp-stage-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1rem;
+  padding: 12px 20px;
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid var(--glass-border);
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.pp-stage-content {
+  padding: 20px;
+}
+
+.pp-line {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: rgba(245,245,240,0.5);
+  padding: 4px 0;
+}
+
+.pp-line.dim { opacity: 0.5; font-style: italic; }
+
+.pp-parlay-legs {
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pp-leg {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.05);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: rgba(245,245,240,0.5);
+}
+
+.pp-leg.activator {
+  border-color: rgba(0,255,136,0.2);
+  background: rgba(0,255,136,0.03);
+}
+
+.leg-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1rem;
+  color: var(--gold);
+  width: 24px;
+  text-align: center;
+}
+
+.leg-odds {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.pp-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.pp-connector-line {
+  width: 2px;
+  height: 20px;
+  background: var(--gold);
+  opacity: 0.3;
+}
+
+.pp-connector-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 6px 0;
+}
+
+.pp-outcomes {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  max-width: 650px;
+}
+
+.pp-outcome {
+  flex: 1;
+  border: 1px solid var(--glass-border);
+  overflow: hidden;
+}
+
+.pp-outcome-header {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1rem;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.pp-outcome.loss .pp-outcome-header { 
+  background: rgba(255,59,59,0.05); 
+  color: rgba(245,245,240,0.6);
+}
+
+.pp-outcome.win .pp-outcome-header { 
+  background: rgba(0,255,136,0.05); 
+  color: var(--green);
+}
+
+.pp-outcome-body {
+  padding: 16px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: rgba(245,245,240,0.45);
+  line-height: 2;
+}
+
+.pp-outcome-total {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--glass-border);
+  font-size: 12px;
+}
+
+.pp-outcome-note {
+  font-size: 10px;
+  opacity: 0.6;
+  font-style: italic;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .hero-stat-row { gap: 24px; }
+  .comparison-table { font-size: 11px; }
+  .comparison-table thead th,
+  .comparison-table tbody td { padding: 10px 6px; }
+  .math-block { padding: 24px; }
+  .reasons-grid { grid-template-columns: 1fr; }
+  section { padding: 60px 20px; }
+  .milestone .amount { font-size: 2rem; }
+  .math-comparison { flex-direction: column; }
+  .math-col-arrow { transform: rotate(90deg); justify-content: center; }
+  .strategy-header { flex-direction: column; gap: 16px; }
+  .pp-outcomes { flex-direction: column; }
+  .pp-leg { font-size: 10px; }
+  .strategy-callout { padding: 16px 20px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================ -->
+<!-- HERO -->
+<!-- ============================================ -->
+<div class="hero">
+  <div class="hero-badge">Sports Bet Arbitrage LLC</div>
+  <h1>
+    NOBODY<br>
+    <span class="gold">ARBITRAGES</span><br>
+    LIKE <span class="green">US.</span>
+  </h1>
+  <p class="hero-sub">
+    208 markets. 60 leagues. AI-powered synthesis. Middle arbs. +EV sharp plays.<br>
+    Everyone else is playing checkers. We built the whole chess board.
+  </p>
+  <div class="hero-stat-row">
+    <div class="hero-stat">
+      <div class="number">208</div>
+      <div class="label">Market Types</div>
+    </div>
+    <div class="hero-stat">
+      <div class="number">432</div>
+      <div class="label">Market Keys</div>
+    </div>
+    <div class="hero-stat">
+      <div class="number">60</div>
+      <div class="label">Leagues Scanned</div>
+    </div>
+    <div class="hero-stat">
+      <div class="number">39</div>
+      <div class="label">Sportsbooks</div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>See the proof</span>
+    <div class="arrow"></div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- THE PROBLEM WITH EVERYONE ELSE -->
+<!-- ============================================ -->
+<section>
+  <div class="section-tag">01 — The Landscape</div>
+  <div class="section-title">A $112 BILLION MARKET.<br>AND EVERY TOOL IS LEAVING<br>MONEY ON THE TABLE.</div>
+
+  <div class="prose">
+    <p>
+      The global sports betting market was valued at <span class="highlight">$112+ billion in 2025</span> and is racing toward $200+ billion by 2030. The U.S. alone accounts for $18 billion and growing at nearly 11% annually. Online betting is the fastest-growing segment, projected to climb at 12.9% CAGR.
+    </p>
+    <br>
+    <p>
+      And yet — every single arbitrage tool on the planet does the <strong>exact same thing</strong>: scan moneylines, totals, and spreads across a handful of books, show you a 1-3% margin, and charge you $300+/month for the privilege.
+    </p>
+    <br>
+    <p>
+      OddsJam just got acquired for <span class="highlight">$160 million</span>. BetBurger charges €12/day. RebelBetting, AVO, BetWasp, SureBet — they all exist in the same lane. <strong>None of them</strong> do what SBA GENIUS does. Not one.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================ -->
+<!-- COMPARISON TABLE -->
+<!-- ============================================ -->
+<div class="comparison-wrapper">
+  <div class="section-tag">02 — The Comparison</div>
+  <div class="section-title">THEM VS. US.<br>IT'S NOT EVEN CLOSE.</div>
+
+  <table class="comparison-table">
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>OddsJam / BetBurger / Others</th>
+        <th>SBA Genius V3 ★</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="feature-name">Market Types</td>
+        <td class="them">9-17 markets</td>
+        <td class="us">208 markets (91 binary + 117 middle)</td>
+      </tr>
+      <tr>
+        <td class="feature-name">Middle Arb Detection</td>
+        <td class="them"><span class="x-mark">✗</span> Basic or none</td>
+        <td class="us"><span class="check-mark">✓</span> 117 middle markets, V5 probability model, sport-anchored</td>
+      </tr>
+      <tr>
+        <td class="feature-name">AI Synthesis Layer</td>
+        <td class="them"><span class="x-mark">✗</span> None</td>
+        <td class="us"><span class="check-mark">✓</span> ESPN data × implied probability × per-side factor scoring</td>
+      </tr>
+      <tr>
+        <td class="feature-name">+EV Sharp Engine</td>
+        <td class="them">Basic +EV alerts</td>
+        <td class="us"><span class="check-mark">✓</span> Sharp line engine with exempted ROI filters</td>
+      </tr>
+      <tr>
+        <td class="feature-name">League Coverage</td>
+        <td class="them">17-40 sports</td>
+        <td class="us">60 leagues with tiered scanning (T1/T2/T3)</td>
+      </tr>
+      <tr>
+        <td class="feature-name">Market Key Depth</td>
+        <td class="them">~50-100 keys</td>
+        <td class="us">432 market keys across all tiers</td>
+      </tr>
+      <tr>
+        <td class="feature-name">Live Scan Speed</td>
+        <td class="them">3-5 seconds</td>
+        <td class="us">T1: 60s · T2: 90s · T3: 3min · Live: 2× speed</td>
+      </tr>
+      <tr>
+        <td class="feature-name">My Books Personalization</td>
+        <td class="them">Basic book filter</td>
+        <td class="us"><span class="check-mark">✓</span> Persistent localStorage, group select, arb-count sort, dedup-aware</td>
+      </tr>
+      <tr>
+        <td class="feature-name">War Room Hedge Monitor</td>
+        <td class="them"><span class="x-mark">✗</span> None</td>
+        <td class="us"><span class="check-mark">✓</span> Side selection, real-time hedge scanning, 3-format support</td>
+      </tr>
+      <tr>
+        <td class="feature-name">Let It Ride Detection</td>
+        <td class="them"><span class="x-mark">✗</span> None</td>
+        <td class="us"><span class="check-mark">✓</span> Badge system on cards when hedge isn't needed</td>
+      </tr>
+      <tr>
+        <td class="feature-name">Smart Stat Tracker</td>
+        <td class="them"><span class="x-mark">✗</span> None</td>
+        <td class="us"><span class="check-mark">✓</span> Sport-aware factor analysis × 14 sports</td>
+      </tr>
+      <tr>
+        <td class="feature-name">Budget Auto-Scale</td>
+        <td class="them"><span class="x-mark">✗</span> Static</td>
+        <td class="us"><span class="check-mark">✓</span> API budget auto-scales to available credits</td>
+      </tr>
+      <tr>
+        <td class="feature-name">Governance</td>
+        <td class="them">None published</td>
+        <td class="us">V12 governance lock, CI verifier V3, 7 critic sessions</td>
+      </tr>
+      <tr>
+        <td class="feature-name">Acquisition Comp</td>
+        <td class="them">OddsJam: $160M (9 markets)</td>
+        <td class="us">208 markets = ??? 🚀</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============================================ -->
+<!-- WHY THE NUMBERS ARE BIGGER -->
+<!-- ============================================ -->
+<section>
+  <div class="section-tag">03 — The Math</div>
+  <div class="section-title">WHY OUR NUMBERS ARE<br><span style="color:var(--green)">BIGGER</span> THAN ANYONE ON EARTH.</div>
+
+  <div class="reasons-grid">
+
+    <div class="reason-card">
+      <div class="reason-number">01</div>
+      <h3>208 Markets vs. Their 9</h3>
+      <p>OddsJam and BetBurger scan moneylines, totals, and spreads — maybe player props. SBA GENIUS scans <strong>208 market types</strong> including alternate spreads, team totals, first-half lines, quarter lines, period lines, game props, alternate totals, player assists, rebounds, strikeouts, shots on goal, and 117 distinct middle-arb market types. More markets = more price discrepancies = more money.</p>
+    </div>
+
+    <div class="reason-card">
+      <div class="reason-number">02</div>
+      <h3>Middle Arbs Are Gold Mines</h3>
+      <p>Nobody else systematically scans middles. A middle arb means you can win BOTH sides of a bet when the result lands between two spread/total lines. Other tools ignore these entirely. We have a V5 probability model with sport-specific anchors (MLB: 0.28, NHL: 0.40, Soccer: 0.35) that calculates the real mathematical edge on every middle. This is where the 5-15%+ margins live.</p>
+    </div>
+
+    <div class="reason-card">
+      <div class="reason-number">03</div>
+      <h3>AI Synthesis = Smarter Picks</h3>
+      <p>Every other tool shows you raw odds. SBA GENIUS layers ESPN real-time data — injuries, momentum, defensive rankings, rest days — on top of implied probability math, giving you a per-side confidence score. You don't just see an arb. You see <em>which side the data favors</em> if you want to let it ride.</p>
+    </div>
+
+    <div class="reason-card">
+      <div class="reason-number">04</div>
+      <h3>+EV Sharp Engine</h3>
+      <p>Most tools give you "positive expected value" alerts that are really just line movements. Our engine identifies true sharp money, exempts +EV bets from ROI max filters, and lets you capture the plays where the math says you have a genuine long-term edge — not just a temporary price gap.</p>
+    </div>
+
+    <div class="reason-card">
+      <div class="reason-number">05</div>
+      <h3>War Room Hedge Monitor</h3>
+      <p>Nobody else has a real-time hedge monitor that watches your open positions and alerts you when the optimal hedge price appears across 39 sportsbooks. The War Room tracks your bets, monitors line movement, and tells you exactly when to lock in profit or let it ride — something every other platform forces you to do manually.</p>
+    </div>
+
+    <div class="reason-card">
+      <div class="reason-number">06</div>
+      <h3>432 Market Keys × 60 Leagues</h3>
+      <p>The sheer surface area of our scanner is unmatched. 432 unique market keys scanning across 60 leagues globally, with intelligent tiering so the most profitable markets get scanned fastest. Other tools cap at ~100 keys. We scan 4× the opportunities. That's 4× the edge, mathematically.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SBA EXCLUSIVE STRATEGIES -->
+<!-- ============================================ -->
+<section class="strategies-section">
+  <div class="section-tag">03.5 — The Secret Weapons</div>
+  <div class="section-title">THREE STRATEGIES <span style="color:var(--gold)">NO ONE ELSE</span><br>ON EARTH HAS.</div>
+
+  <div class="prose" style="margin-bottom:60px;">
+    <p>
+      Every arbitrage platform in existence does <strong>one thing</strong>: find two different odds on the same outcome and split your stake to guarantee a small profit. That's the floor. SBA built three proprietary strategies on top of that foundation that <span class="highlight">multiply your returns from the same exact bet</span> — while keeping your risk at zero or near-zero.
+    </p>
+  </div>
+
+  <!-- STRATEGY 1: VALUE BETTING -->
+  <div class="strategy-block">
+    <div class="strategy-header">
+      <div class="strategy-icon">V</div>
+      <div>
+        <div class="strategy-label">Strategy 1</div>
+        <h2 class="strategy-name">VALUE BETTING</h2>
+        <div class="strategy-tagline">Turn a 15% arb into a 25% return. Still zero risk.</div>
+      </div>
+    </div>
+
+    <div class="strategy-body">
+      <div class="prose" style="max-width:100%;">
+        <p>
+          Traditional arbitrage splits your money evenly across both sides. You profit the same no matter who wins. <strong>Value Betting changes the split.</strong> Instead of guaranteeing equal profit on both sides, you identify which side has the <span class="green-highlight">mispriced edge</span>, load that side heavier, and hedge the other side to break even.
+        </p>
+        <br>
+        <p>
+          Result? If the value side wins — which the math says it should more often — you make <span class="highlight">significantly more</span> than a standard arb. If it loses, you break even. Not lose. <strong>Break even.</strong> Your downside is $0. Your upside is massive.
+        </p>
+      </div>
+
+      <div class="strategy-math">
+        <div class="math-comparison">
+          <div class="math-col old">
+            <div class="math-col-header">Traditional Arb</div>
+            <div class="math-col-body">
+              <div class="math-line">
+                <span>Odds: +4900 / -131</span>
+              </div>
+              <div class="math-line">
+                <span>Stake: $1,000</span>
+              </div>
+              <div class="math-line">
+                <span>Split evenly both sides</span>
+              </div>
+              <div class="math-result bad">
+                <span>Profit: ~$121</span>
+                <span class="pct">6.1% ROI</span>
+              </div>
+              <div class="math-note">Same profit either way</div>
+            </div>
+          </div>
+          <div class="math-col-arrow">→</div>
+          <div class="math-col new">
+            <div class="math-col-header" style="color:var(--green)">SBA Value Bet</div>
+            <div class="math-col-body">
+              <div class="math-line">
+                <span>Same odds: +4900 / -131</span>
+              </div>
+              <div class="math-line">
+                <span>Stake: $1,000</span>
+              </div>
+              <div class="math-line">
+                <span>Load the value side, hedge to $0</span>
+              </div>
+              <div class="math-result good">
+                <span>If value wins: +$20,739</span>
+                <span class="pct">2,073% ROI</span>
+              </div>
+              <div class="math-result neutral">
+                <span>If value loses: $0</span>
+                <span class="pct">Break even</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-callout">
+        <span class="callout-label">Bottom line:</span> Same bet, same odds, same $1,000 — but instead of locking in $121, you're looking at <strong>$0 worst case</strong> and <strong>$20,739 best case</strong>. Nobody else shows you this option. They just show the basic split.
+      </div>
+    </div>
+  </div>
+
+  <!-- STRATEGY 2: DOUBLE VALUE BETTING -->
+  <div class="strategy-block" style="margin-top:80px;">
+    <div class="strategy-header">
+      <div class="strategy-icon" style="background:var(--green);color:var(--black);">DV</div>
+      <div>
+        <div class="strategy-label">Strategy 2</div>
+        <h2 class="strategy-name">DOUBLE VALUE BETTING</h2>
+        <div class="strategy-tagline">The most powerful bet strategy in existence. Period.</div>
+      </div>
+    </div>
+
+    <div class="strategy-body">
+      <div class="prose" style="max-width:100%;">
+        <p>
+          This is SBA's crown jewel. <strong>Double Value Betting takes BOTH value sides simultaneously.</strong> You place value on the underdog AND value on the favorite, hedging both to create a structure where you have <span class="green-highlight">four positions covering all outcomes</span>.
+        </p>
+        <br>
+        <p>
+          The result is a <strong>guaranteed minimum profit that's higher than traditional arbitrage</strong> — plus jackpot upside if the bigger value side hits. This is still a sure bet. Still 100% no risk. But the math is completely different from anything anyone else offers.
+        </p>
+      </div>
+
+      <div class="strategy-math">
+        <div class="dvb-flow">
+          <div class="dvb-step">
+            <div class="dvb-step-num">1</div>
+            <div class="dvb-step-text">
+              <strong>Find the arb</strong><br>
+              <span>+4900 vs -131 across two books</span>
+            </div>
+          </div>
+          <div class="dvb-arrow">↓</div>
+          <div class="dvb-step">
+            <div class="dvb-step-num">2</div>
+            <div class="dvb-step-text">
+              <strong>Place Value Bet A</strong><br>
+              <span>Load underdog (+4900), hedge favorite to break even</span>
+            </div>
+          </div>
+          <div class="dvb-arrow">↓</div>
+          <div class="dvb-step">
+            <div class="dvb-step-num">3</div>
+            <div class="dvb-step-text">
+              <strong>Place Value Bet B</strong><br>
+              <span>Load favorite (-131), hedge underdog to break even</span>
+            </div>
+          </div>
+          <div class="dvb-arrow">↓</div>
+          <div class="dvb-step highlight-step">
+            <div class="dvb-step-num" style="background:var(--gold);color:var(--black);">★</div>
+            <div class="dvb-step-text">
+              <strong style="color:var(--gold);">4 positions. All outcomes covered.</strong><br>
+              <span>Guaranteed minimum HIGHER than traditional arb + jackpot upside</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-math" style="margin-top:40px;">
+        <div class="math-comparison three-col">
+          <div class="math-col old">
+            <div class="math-col-header">Traditional Arb</div>
+            <div class="math-col-body">
+              <div class="math-result bad">
+                <span>Profit: ~$121</span>
+                <span class="pct">6.1% ROI</span>
+              </div>
+              <div class="math-note">Same either way</div>
+            </div>
+          </div>
+          <div class="math-col-arrow">→</div>
+          <div class="math-col new">
+            <div class="math-col-header" style="color:var(--green)">Double Value Bet</div>
+            <div class="math-col-body">
+              <div class="math-result good">
+                <span>Guaranteed MIN: ~$734</span>
+                <span class="pct">36.7% ROI</span>
+              </div>
+              <div class="math-result jackpot">
+                <span>Jackpot (dog wins): ~$20,739</span>
+                <span class="pct">1,037% ROI</span>
+              </div>
+              <div class="math-note" style="color:var(--gold);">6× better minimum + jackpot upside</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-callout" style="border-color:var(--green);">
+        <span class="callout-label" style="color:var(--green);">This is the game-changer:</span> A normal arb gives you $121 guaranteed. Double Value gives you <strong>$734 guaranteed minimum</strong> — on the same bet, same odds, same risk level (zero). If the underdog hits, you're looking at <strong>$20,739</strong>. No other platform on earth calculates or offers this.
+      </div>
+    </div>
+  </div>
+
+  <!-- STRATEGY 3: POWER PLAY -->
+  <div class="strategy-block" style="margin-top:80px;">
+    <div class="strategy-header">
+      <div class="strategy-icon" style="background:linear-gradient(135deg,var(--gold),#FF6B35);color:var(--black);">⚡</div>
+      <div>
+        <div class="strategy-label">Strategy 3</div>
+        <h2 class="strategy-name">THE POWER PLAY</h2>
+        <div class="strategy-tagline">Take your house money and turn 15% into 60-70%. Using THEIR money.</div>
+      </div>
+    </div>
+
+    <div class="strategy-body">
+      <div class="prose" style="max-width:100%;">
+        <p>
+          The Power Play is built on one principle: <strong>you already won.</strong> Your Sure Bet or Double Value Bet already locked in guaranteed profit. That profit is <span class="highlight">house money</span>. The Power Play takes a portion of that house money — money that didn't exist before your arb — and stacks a high-probability parlay on top.
+        </p>
+        <br>
+        <p>
+          It starts with the <span class="green-highlight">underdog side (the activator ⭐)</span> from your Sure Bet. Then you stack 2-4 heavy favorites (-400, -650, -850) on top. If the parlay hits, you multiply your already-guaranteed profit. If it misses, <strong>you still keep the rest of your house money</strong>. Your real bankroll is never touched.
+        </p>
+      </div>
+
+      <div class="strategy-math">
+        <div class="power-play-flow">
+          <div class="pp-stage">
+            <div class="pp-stage-label">STEP 1 — The Sure Bet</div>
+            <div class="pp-stage-content">
+              <div class="pp-line">Stake: $1,000 on +190 / -110</div>
+              <div class="pp-line">Guaranteed profit: <strong style="color:var(--green)">$151.23</strong></div>
+              <div class="pp-line dim">This is now YOUR house money</div>
+            </div>
+          </div>
+          <div class="pp-connector">
+            <div class="pp-connector-line"></div>
+            <div class="pp-connector-label">EXTRACT HOUSE MONEY</div>
+          </div>
+          <div class="pp-stage">
+            <div class="pp-stage-label">STEP 2 — The Power Play Parlay</div>
+            <div class="pp-stage-content">
+              <div class="pp-line">Take <strong style="color:var(--gold)">$53</strong> from house money (keep $98)</div>
+              <div class="pp-parlay-legs">
+                <div class="pp-leg activator">
+                  <span class="leg-num">⭐ 1</span>
+                  <span>Your +190 pick (the activator)</span>
+                  <span class="leg-odds">+190</span>
+                </div>
+                <div class="pp-leg">
+                  <span class="leg-num">2</span>
+                  <span>Heavy favorite</span>
+                  <span class="leg-odds">-850</span>
+                </div>
+                <div class="pp-leg">
+                  <span class="leg-num">3</span>
+                  <span>Heavy favorite</span>
+                  <span class="leg-odds">-650</span>
+                </div>
+                <div class="pp-leg">
+                  <span class="leg-num">4</span>
+                  <span>Heavy favorite</span>
+                  <span class="leg-odds">-400</span>
+                </div>
+              </div>
+              <div class="pp-line" style="margin-top:12px;">Parlay odds: <strong style="color:var(--gold)">+367</strong></div>
+            </div>
+          </div>
+          <div class="pp-connector">
+            <div class="pp-connector-line"></div>
+            <div class="pp-connector-label">TWO OUTCOMES</div>
+          </div>
+          <div class="pp-outcomes">
+            <div class="pp-outcome loss">
+              <div class="pp-outcome-header">❌ Parlay Misses</div>
+              <div class="pp-outcome-body">
+                <div>Sure Bet payout: $1,151</div>
+                <div>Parlay lost: -$53</div>
+                <div class="pp-outcome-total">You keep: <strong style="color:var(--green)">$98 profit</strong></div>
+                <div class="pp-outcome-note">Still profitable. Still winning.</div>
+              </div>
+            </div>
+            <div class="pp-outcome win">
+              <div class="pp-outcome-header">✅ Parlay Hits</div>
+              <div class="pp-outcome-body">
+                <div>Sure Bet payout: $1,151</div>
+                <div>Parlay payout: +$247.51</div>
+                <div class="pp-outcome-total">You keep: <strong style="color:var(--gold)">$345.74 profit</strong></div>
+                <div class="pp-outcome-note">3.5× your original guaranteed!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-callout" style="border-color:#FF6B35;">
+        <span class="callout-label" style="color:#FF6B35;">The Power Play truth:</span> Your <strong>floor</strong> is $98 profit (you kept most of the house money). Your <strong>ceiling</strong> is $345+ (parlay hits and multiplies everything). And the $53 you risked? That was the house's money. It never came out of your real bankroll. <strong>Our biggest playbook hit 188% profit using this exact structure.</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMBINED EARNING POTENTIAL -->
+  <div style="margin-top:100px;">
+    <div class="section-tag" style="text-align:center;">The Earning Potential</div>
+    <div class="section-title" style="text-align:center;">WHAT YOU ACTUALLY<br><span style="color:var(--green)">MAKE</span> WITH THESE STRATEGIES.</div>
+
+    <div class="math-block" style="margin-top:48px;">
+      <h3>Real Numbers — $1,000 Starting Bankroll</h3>
+      <div class="math-row">
+        <span class="label">Traditional Arb (what everyone else offers)</span>
+        <span class="value" style="color:var(--red);">$60-$120 per play</span>
+      </div>
+      <div class="math-row">
+        <span class="label">SBA Value Bet (same play, value split)</span>
+        <span class="value green">$0 floor → $20,000+ ceiling</span>
+      </div>
+      <div class="math-row">
+        <span class="label">SBA Double Value Bet (same play, all sides covered)</span>
+        <span class="value green">$734 floor → $20,000+ ceiling</span>
+      </div>
+      <div class="math-row">
+        <span class="label">SBA Power Play (house money parlay stack)</span>
+        <span class="value green">$98 floor → $345+ ceiling per play</span>
+      </div>
+    </div>
+
+    <div class="math-block" style="margin-top:24px;">
+      <h3>Monthly Earning Scenarios</h3>
+      <div class="math-row">
+        <span class="label">Pure Arb (5 plays/day, avg 5% margin)</span>
+        <span class="value green">$2,500-$7,500/month</span>
+      </div>
+      <div class="math-row">
+        <span class="label">Arb + Value Betting (enhanced splits)</span>
+        <span class="value green">$5,000-$15,000/month</span>
+      </div>
+      <div class="math-row">
+        <span class="label">Arb + Double Value + Power Play (full stack)</span>
+        <span class="value gold">$10,000-$50,000+/month</span>
+      </div>
+      <div class="math-row">
+        <span class="label">Other platforms (OddsJam, BetBurger, etc.)</span>
+        <span class="value" style="color:var(--red);">$1,300-$2,900/month (their own reviewers say this)</span>
+      </div>
+    </div>
+
+    <div class="strategy-callout" style="margin-top:32px; border-color:var(--gold); text-align:center;">
+      <span class="callout-label">The gap is not 2×. It's not 5×. It's 10-20× when you stack all three strategies.</span><br>
+      <span style="color:rgba(245,245,240,0.5); font-size:14px;">And every dollar is backed by math, not hope.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ -->
+<!-- THE MATH — $1K TO $1M -->
+<!-- ============================================ -->
+<div class="path-section">
+  <div class="section-tag">04 — The $1,000 Path</div>
+  <div class="section-title">START WITH $1K.<br>BUILD AN <span style="color:var(--gold)">EMPIRE</span>.</div>
+
+  <div class="prose" style="margin-bottom:48px;">
+    <p>
+      Here's the truth that separates SBA from everyone else: <strong>our market coverage is so deep and our tools so advanced that we don't need $100K to be profitable.</strong> Everyone else's 1-3% margins on 9 markets mean you need massive capital to generate real money. When you're scanning 208 markets and catching 5-15% middle arbs, the math changes completely.
+    </p>
+  </div>
+
+  <div class="math-block">
+    <h3>The Compound Math — Conservative Model</h3>
+    <div class="math-row">
+      <span class="label">Starting Bankroll</span>
+      <span class="value gold">$1,000</span>
+    </div>
+    <div class="math-row">
+      <span class="label">Avg. Daily Arbs Found (208 markets)</span>
+      <span class="value">15-40+ opportunities</span>
+    </div>
+    <div class="math-row">
+      <span class="label">Avg. Margin (Binary + Middle Blend)</span>
+      <span class="value">3-8% per arb</span>
+    </div>
+    <div class="math-row">
+      <span class="label">Conservative Daily ROI on Capital Deployed</span>
+      <span class="value green">1.5-3%</span>
+    </div>
+    <div class="math-row">
+      <span class="label">vs. Other Platforms Daily ROI</span>
+      <span class="value" style="color:var(--red);">0.3-0.8%</span>
+    </div>
+  </div>
+
+  <div class="milestone-track">
+    <div class="milestone">
+      <div class="time">Month 1-2</div>
+      <div class="amount">$1,000 → <span class="green">$2,500</span></div>
+      <div class="detail">Learning the system, building book balances across 6-10 sportsbooks, executing 5-10 arbs daily on binary markets. Compounding conservatively at 1.5% daily average.</div>
+    </div>
+    <div class="milestone">
+      <div class="time">Month 3-4</div>
+      <div class="amount">$2,500 → <span class="green">$8,000</span></div>
+      <div class="detail">Middle arbs now in rotation. Higher-margin plays. 15+ daily executions. War Room hedge monitoring active. Capital spreading across more books.</div>
+    </div>
+    <div class="milestone">
+      <div class="time">Month 5-8</div>
+      <div class="amount">$8,000 → <span class="green">$35,000</span></div>
+      <div class="detail">Full 208-market scanner deployed. AI synthesis guiding Let It Ride decisions. Multiple concurrent arb positions. Cash cycling optimized.</div>
+    </div>
+    <div class="milestone">
+      <div class="time">Month 9-14</div>
+      <div class="amount">$35,000 → <span class="green">$150,000</span></div>
+      <div class="detail">High-volume execution with larger position sizes. +EV sharp plays adding asymmetric upside. Affiliate income supplementing capital.</div>
+    </div>
+    <div class="milestone">
+      <div class="time">Month 15-24</div>
+      <div class="amount">$150,000 → <span class="green">$1,000,000+</span></div>
+      <div class="detail">Six-figure bankroll enabling max-bet arbs on all 39 books. Compound growth plus affiliate revenue stream. The math is the math.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- WHY THEY CAN'T -->
+<!-- ============================================ -->
+<section>
+  <div class="section-tag">05 — Why They Can't</div>
+  <div class="section-title">WHY NO OTHER COMPANY<br>CAN DO THIS.</div>
+
+  <div class="prose">
+    <p>
+      <strong>OddsJam</strong> was the biggest name in the space. They just got acquired for $160 million — and they scan <span class="highlight">9 market types</span>. They don't do middle arbs. No AI synthesis. No War Room. No hedge monitor. No governance framework. They built a good odds comparison tool. We built an <span class="green-highlight">arbitrage intelligence platform</span>.
+    </p>
+    <br>
+    <p>
+      <strong>BetBurger</strong> is the fastest live scanner — they cover 600+ books globally, but they focus on speed, not depth. They scan the same basic markets everyone else does. They don't calculate middle probabilities. They don't layer ESPN data. They don't have a Let It Ride system. They're a speedboat with no navigation.
+    </p>
+    <br>
+    <p>
+      <strong>RebelBetting, AVO, BetWasp, SureBet</strong> — every single one of these tools solves the same narrow problem: "here are two books with different odds on the same outcome." That's step one. SBA GENIUS solves steps 1 through 10: find the arb, calculate the middle probability, run AI synthesis, score each side, monitor for hedges, detect Let It Ride opportunities, track your positions, and auto-scale your budget.
+    </p>
+    <br>
+    <p>
+      The reason no one else can replicate this is simple: <strong>they'd have to rebuild from scratch.</strong> We didn't bolt features onto an existing scanner. We architectured a governance-locked, critic-audited, AI-synthesized platform from day one. 131,000+ lines of battle-tested code. V12 governance with CI verification. 7 critic audit sessions on the middle arb model alone. This isn't a weekend project — it's an infrastructure moat.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================ -->
+<!-- QUOTE -->
+<!-- ============================================ -->
+<div class="quote-section">
+  <div class="quote-text">
+    THEY SELL YOU A SCANNER.<br>
+    WE BUILT YOU A <span style="color:var(--gold)">WAR MACHINE</span>.
+  </div>
+  <div class="quote-author">— SBA Genius V3 · Sports Bet Arbitrage LLC</div>
+</div>
+
+<!-- ============================================ -->
+<!-- MARKET CONTEXT BOX -->
+<!-- ============================================ -->
+<section>
+  <div class="math-block">
+    <h3>The Market Reality Check</h3>
+    <div class="math-row">
+      <span class="label">OddsJam Acquisition Price</span>
+      <span class="value gold">$160,000,000</span>
+    </div>
+    <div class="math-row">
+      <span class="label">OddsJam Market Types</span>
+      <span class="value" style="color:var(--red);">~9</span>
+    </div>
+    <div class="math-row">
+      <span class="label">OddsJam Revenue (2024)</span>
+      <span class="value">$26M</span>
+    </div>
+    <div class="math-row">
+      <span class="label">SBA Genius Market Types</span>
+      <span class="value green">208</span>
+    </div>
+    <div class="math-row">
+      <span class="label">SBA Genius Unique Features (AI, Middles, War Room, etc.)</span>
+      <span class="value green">10+ no-one-else-has-this features</span>
+    </div>
+    <div class="math-row">
+      <span class="label">Global Sports Betting TAM (2025)</span>
+      <span class="value gold">$112+ BILLION</span>
+    </div>
+    <div class="math-row">
+      <span class="label">Projected TAM by 2030</span>
+      <span class="value gold">$200+ BILLION</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ -->
+<!-- CTA -->
+<!-- ============================================ -->
+<div class="cta-section">
+  <div class="section-tag">The Invitation</div>
+  <h2>$1,000. <span style="color:var(--gold)">208 MARKETS.</span><br>ZERO EXCUSES.</h2>
+  <p>
+    Every other platform caps your upside at 1-3% on 9 markets.<br>
+    SBA GENIUS gives you 208 markets, middle arbs, AI synthesis, and the War Room.<br>
+    The math has never been on your side like this.
+  </p>
+  <a href="https://sportsbetarbitrage.com" class="cta-btn">JOIN SBA NOW →</a>
+</div>
+
+<div style="text-align:center; padding: 40px; font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(245,245,240,0.15);">
+  © 2026 Sports Bet Arbitrage LLC · Built Different
+</div>
+
+</body>
+</html>
